@@ -16,7 +16,12 @@ import traceback
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Import tool modules to trigger @mcp.tool() registration
-import tools.sample_tools  # noqa: F401
+import tools.logistics_tools  # noqa: F401
+from tools.logistics_tools import (
+    cancel_logistics_order,
+    create_logistics_order,
+    query_logistics_order,
+)
 
 from app import mcp
 
@@ -62,18 +67,35 @@ def main():
     print(f"RUNNING E2E TESTS")
     print(f"{'#'*60}")
 
-    # =========================================================================
-    # TODO: Replace with your actual tool tests
-    # =========================================================================
-
-    # Test 1: get_item
-    # run_test("get_item", tools.sample_tools.get_item, item_id="test-123")
-
-    # Test 2: list_items
-    # run_test("list_items", tools.sample_tools.list_items, limit=5)
-
-    # Test 3: get_item_summary
-    # run_test("get_item_summary", tools.sample_tools.get_item_summary, days=7)
+    run_test(
+        "create_logistics_order",
+        create_logistics_order,
+        payload={
+            "MerchantTradeNo": "MCPTEST000000000001",
+            "MerchantTradeDate": "2026/04/07 00:00:00",
+            "LogisticsType": "CVS",
+            "LogisticsSubType": "UNIMARTC2C",
+            "GoodsAmount": 100,
+            "GoodsName": "TestGoods",
+            "SenderName": "Sender",
+            "ReceiverName": "Receiver",
+            "ReceiverCellPhone": "0912345678",
+            "ServerReplyURL": "https://example.com/reply",
+        },
+    )
+    run_test(
+        "query_logistics_order",
+        query_logistics_order,
+        merchant_trade_no="MCPTEST000000000001",
+        timestamp=1712467200,
+    )
+    run_test(
+        "cancel_logistics_order",
+        cancel_logistics_order,
+        allpay_logistics_id="1234567890",
+        cvs_payment_no="123456789012345",
+        cvs_validation_no="1234",
+    )
 
     # =========================================================================
     # Summary

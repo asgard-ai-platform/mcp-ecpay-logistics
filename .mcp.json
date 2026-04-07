@@ -1,12 +1,15 @@
 {
   "mcpServers": {
-    "{service}": {
+    "ecpay-logistics": {
       "command": "python",
       "args": ["mcp_server.py"],
       "cwd": "${PWD}",
       "env": {
         "PYTHONPATH": "${PWD}",
-        "SERVICE_API_TOKEN": "${SERVICE_API_TOKEN}"
+        "ECPAY_ENV": "${ECPAY_ENV}",
+        "ECPAY_MERCHANT_ID": "${ECPAY_MERCHANT_ID}",
+        "ECPAY_HASH_KEY": "${ECPAY_HASH_KEY}",
+        "ECPAY_HASH_IV": "${ECPAY_HASH_IV}"
       }
     }
   }

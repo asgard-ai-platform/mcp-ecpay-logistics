@@ -5,8 +5,8 @@ Thank you for contributing to this MCP Server!
 ## Setup
 
 ```bash
-git clone https://github.com/asgard-ai-platform/mcp-{service}.git
-cd mcp-{service}
+git clone https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git
+cd mcp-ecpay-logistics
 uv venv && source .venv/bin/activate
 uv pip install -e .
 cp .env.example .env

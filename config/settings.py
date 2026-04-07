@@ -1,59 +1,31 @@
 import os
 
-# =============================================================================
-# TODO: Update these values for your service
-# =============================================================================
+from auth.none import get_auth_headers
 
-# API base URL
-BASE_URL = "https://api.example.com"
+# ECPay logistics integration API (legacy Form + MD5).
+ECPAY_ENV = os.getenv("ECPAY_ENV", "stage").strip().lower()
+if ECPAY_ENV not in {"stage", "prod"}:
+    ECPAY_ENV = "stage"
 
-# API version prefix
-API_VERSION = "v1"
+BASE_URL = (
+    "https://logistics.ecpay.com.tw"
+    if ECPAY_ENV == "prod"
+    else "https://logistics-stage.ecpay.com.tw"
+)
 
-# Default pagination size
-DEFAULT_PER_PAGE = 50
-
-# =============================================================================
-# Auth — choose ONE auth module and import it here
-# =============================================================================
-# For Bearer token auth:
-# from auth.bearer import get_auth_headers
-#
-# For API key auth:
-# from auth.api_key import get_auth_headers
-#
-# For OAuth 2.0 auth:
-# from auth.oauth2 import get_auth_headers
-#
-# For no auth (public APIs):
-# from auth.none import get_auth_headers
-
-from auth.bearer import get_auth_headers  # TODO: change to your auth module
-
-# =============================================================================
-# Endpoint map — define your API endpoints here
-# =============================================================================
-# Supports path parameter substitution: {param} will be replaced by kwargs
-#
-# Example:
-#   ENDPOINTS = {
-#       "orders": "/v1/orders",
-#       "order_detail": "/v1/orders/{order_id}",
-#       "products": "/v1/products",
-#       "product_detail": "/v1/products/{product_id}",
-#   }
-
+# Legacy logistics endpoints used by this MVP.
 ENDPOINTS = {
-    "list_items": f"/{API_VERSION}/items",
-    "get_item": f"/{API_VERSION}/items/{{item_id}}",
+    "create_logistics_order": "/Express/Create",
+    "query_logistics_order": "/Helper/QueryLogisticsTradeInfo/V5",
+    "cancel_logistics_order": "/Express/CancelC2COrder",
 }
 
 
 def get_headers() -> dict:
     """Get request headers including auth."""
     headers = {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Accept": "text/html",
     }
     headers.update(get_auth_headers())
     return headers
