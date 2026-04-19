@@ -17,6 +17,19 @@ from config.settings import get_headers, get_url, BASE_URL
 from connectors.ecpay_logistics_client import generate_check_mac_value
 
 
+def interpret_response(status_code: int, body: str) -> tuple[bool, str]:
+    text = (body or "").strip()
+    if status_code == 200 and text:
+        return True, "Connection successful."
+    if status_code in {500, 400} and ("找不到訂單" in text or "AllPayLogisticsID和MerchantTradeNo只能二擇一" in text):
+        return True, f"API reachable; received business-level response: {text}"
+    if status_code == 401:
+        return False, "Authentication failed. Check your credentials."
+    if status_code == 403:
+        return False, "Access forbidden. Check your permissions/scopes."
+    return False, f"Unexpected status code {status_code}: {text[:300]}"
+
+
 def check_env_vars():
     """Check that required environment variables are set."""
     print("Checking environment variables...")
@@ -61,20 +74,13 @@ def check_connection():
         response = requests.post(url, headers=headers, data=payload, timeout=15)
 
         print(f"  Status: {response.status_code}")
-
-        if response.status_code == 200 and response.text:
-            print("  OK: Connection successful.")
+        ok, message = interpret_response(response.status_code, response.text)
+        if ok:
+            print(f"  OK: {message}")
             return True
-        elif response.status_code == 401:
-            print(f"  FAIL: Authentication failed. Check your credentials.")
-            return False
-        elif response.status_code == 403:
-            print(f"  FAIL: Access forbidden. Check your permissions/scopes.")
-            return False
-        else:
-            print(f"  WARN: Unexpected status code {response.status_code}")
-            print(f"  Response: {response.text[:300]}")
-            return False
+
+        print(f"  FAIL: {message}")
+        return False
 
     except requests.exceptions.ConnectionError:
         print(f"  FAIL: Cannot connect to {BASE_URL}")

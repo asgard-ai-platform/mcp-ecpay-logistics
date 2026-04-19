@@ -63,12 +63,14 @@ def parse_kv_response(body: str) -> dict[str, str]:
         return {"raw": text}
 
     result: dict[str, str] = {}
-    for pair in text.split("&"):
+    for index, pair in enumerate(text.split("&")):
         if not pair:
             continue
         if "=" not in pair:
             raise ECPayAPIError(f"Malformed key-value pair in response: {pair}")
         key, value = pair.split("=", 1)
+        if index == 0 and "|" in key:
+            _, key = key.split("|", 1)
         result[key] = value
 
     result["raw"] = text

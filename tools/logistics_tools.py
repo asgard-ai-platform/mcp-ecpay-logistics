@@ -6,6 +6,7 @@ import os
 from typing import Any
 
 from pydantic import Field
+from pydantic.fields import FieldInfo
 
 from app import mcp
 from connectors.ecpay_logistics_client import (
@@ -36,14 +37,51 @@ def _credentials_from_env() -> ECPayCredentials:
     return ECPayCredentials(merchant_id=merchant_id, hash_key=hash_key, hash_iv=hash_iv)
 
 
+def _resolve_arg(value: Any, default: Any = "") -> Any:
+    if isinstance(value, FieldInfo):
+        if value.default is not None and value.default is not ...:
+            return value.default
+        return default
+    return value
+
+
+def _validate_create_payload(payload: dict[str, Any]) -> None:
+    logistics_type = str(payload.get("LogisticsType", "")).strip().upper()
+    logistics_subtype = str(payload.get("LogisticsSubType", "")).strip().upper()
+
+    required_fields = [
+        "MerchantTradeDate",
+        "LogisticsType",
+        "LogisticsSubType",
+        "GoodsAmount",
+        "SenderName",
+        "ReceiverName",
+        "ServerReplyURL",
+    ]
+
+    if logistics_type == "CVS":
+        required_fields.append("ReceiverStoreID")
+
+    c2c_sender_cell_phone_required = {"UNIMARTC2C", "HILIFEC2C", "OKMARTC2C"}
+    if logistics_subtype in c2c_sender_cell_phone_required:
+        required_fields.append("SenderCellPhone")
+
+    if logistics_subtype.endswith("C2C"):
+        required_fields.append("ReceiverCellPhone")
+
+    missing = [field for field in required_fields if not str(payload.get(field, "")).strip()]
+    if missing:
+        raise ValueError(f"Missing required create_logistics_order fields: {', '.join(missing)}")
+
+
 @mcp.tool()
 def create_logistics_order(
     payload: dict[str, Any] = Field(
         description=(
             "ECPay create-order parameters excluding MerchantID/CheckMacValue. "
             "Example keys include MerchantTradeNo, MerchantTradeDate, LogisticsType, "
-            "LogisticsSubType, GoodsAmount, GoodsName, SenderName, ReceiverName, "
-            "ReceiverCellPhone, ServerReplyURL."
+            "LogisticsSubType, GoodsAmount, GoodsName, SenderName, SenderCellPhone, "
+            "ReceiverName, ReceiverCellPhone, ReceiverStoreID, ServerReplyURL."
         )
     ),
 ) -> dict[str, Any]:
@@ -51,11 +89,12 @@ def create_logistics_order(
     try:
         credentials = _credentials_from_env()
         validate_merchant_trade_no(str(payload.get("MerchantTradeNo", "")))
+        _validate_create_payload(payload)
         signed_payload = build_signed_payload("create_logistics_order", credentials, payload)
         raw = post_form("create_logistics_order", signed_payload)
         parsed = parse_kv_response(raw)
         return {
-            "ok": str(parsed.get("RtnCode", "")) == "1",
+            "ok": bool(parsed.get("AllPayLogisticsID")) or str(parsed.get("RtnCode", "")) in {"1", "300"},
             "endpoint": "create_logistics_order",
             "rtn_code": parsed.get("RtnCode"),
             "rtn_msg": parsed.get("RtnMsg"),
@@ -83,6 +122,10 @@ def query_logistics_order(
 ) -> dict[str, Any]:
     """Query an ECPay logistics order by MerchantTradeNo or AllPayLogisticsID."""
     try:
+        merchant_trade_no = str(_resolve_arg(merchant_trade_no, "")).strip()
+        allpay_logistics_id = str(_resolve_arg(allpay_logistics_id, "")).strip()
+        timestamp = int(_resolve_arg(timestamp))
+
         if not merchant_trade_no and not allpay_logistics_id:
             raise ValueError("Either merchant_trade_no or allpay_logistics_id is required.")
 

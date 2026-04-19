@@ -6,7 +6,7 @@ ECPay 物流整合 API（舊版 Form + MD5）MCP 伺服器。
 
 ## 工具
 
-- `create_logistics_order`：建立物流訂單（`/Express/Create`）
+- `create_logistics_order`：建立物流訂單（`/Express/Create`；若為 CVS/C2C 範例，請包含 `SenderCellPhone` 與 `ReceiverStoreID`）
 - `query_logistics_order`：查詢物流訂單（`/Helper/QueryLogisticsTradeInfo/V5`）
 - `cancel_logistics_order`：取消 C2C 訂單（`/Express/CancelC2COrder`）
 

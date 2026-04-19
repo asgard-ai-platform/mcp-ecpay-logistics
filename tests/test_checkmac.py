@@ -2,7 +2,7 @@
 
 import unittest
 
-from connectors.ecpay_logistics_client import generate_check_mac_value
+from connectors.ecpay_logistics_client import generate_check_mac_value, parse_kv_response
 
 
 class TestCheckMacValue(unittest.TestCase):
@@ -20,6 +20,14 @@ class TestCheckMacValue(unittest.TestCase):
         self.assertEqual(len(value), 32)
         self.assertTrue(value.isupper())
         self.assertRegex(value, r"^[A-F0-9]{32}$")
+
+    def test_parse_kv_response_strips_success_prefix_from_first_key(self) -> None:
+        parsed = parse_kv_response(
+            "1|AllPayLogisticsID=3483142&RtnCode=300&RtnMsg=訂單處理中"
+        )
+        self.assertEqual(parsed["AllPayLogisticsID"], "3483142")
+        self.assertEqual(parsed["RtnCode"], "300")
+        self.assertEqual(parsed["RtnMsg"], "訂單處理中")
 
 
 if __name__ == "__main__":

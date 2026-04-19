@@ -78,8 +78,10 @@ def main():
             "GoodsAmount": 100,
             "GoodsName": "TestGoods",
             "SenderName": "Sender",
+            "SenderCellPhone": "0912345678",
             "ReceiverName": "Receiver",
             "ReceiverCellPhone": "0912345678",
+            "ReceiverStoreID": "131386",
             "ServerReplyURL": "https://example.com/reply",
         },
     )

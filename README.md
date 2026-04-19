@@ -4,7 +4,7 @@ MCP server for ECPay logistics integration API (legacy Form + MD5 flow).
 
 ## Tools
 
-- `create_logistics_order`: create logistics order through `/Express/Create`.
+- `create_logistics_order`: create logistics order through `/Express/Create` (for CVS/C2C examples, include `SenderCellPhone` and `ReceiverStoreID`).
 - `query_logistics_order`: query order status through `/Helper/QueryLogisticsTradeInfo/V5`.
 - `cancel_logistics_order`: cancel C2C order through `/Express/CancelC2COrder`.
 
