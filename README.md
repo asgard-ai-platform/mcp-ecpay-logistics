@@ -2,6 +2,46 @@
 
 MCP server for ECPay logistics integration API (legacy Form + MD5 flow).
 
+## Installation
+
+> **Note**: Not yet published to PyPI. Install from source.
+
+### From source
+
+```bash
+git clone https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git
+cd mcp-ecpay-logistics
+uv venv && source .venv/bin/activate
+uv pip install -e .
+```
+
+### Claude Code
+
+Add to your `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "ecpay-logistics": {
+      "command": "python",
+      "args": ["/absolute/path/to/mcp-ecpay-logistics/mcp_server.py"],
+      "env": {
+        "ECPAY_ENV": "stage",
+        "ECPAY_MERCHANT_ID": "your-merchant-id",
+        "ECPAY_HASH_KEY": "your-hash-key",
+        "ECPAY_HASH_IV": "your-hash-iv"
+      }
+    }
+  }
+}
+```
+
+### Claude Desktop
+
+Add to `claude_desktop_config.json` with the same structure as above.
+
+> Once this package is published to PyPI, the install command will simplify to `pip install mcp-ecpay-logistics` and the `command` can become `mcp-ecpay-logistics` (similar to mcp-tdcc, mcp-tw-company, etc.).
+
 ## Tools
 
 - `create_logistics_order`: create logistics order through `/Express/Create` (for CVS/C2C examples, include `SenderCellPhone` and `ReceiverStoreID`).
