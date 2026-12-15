@@ -31,16 +31,16 @@
 
 ### 安裝
 
-`mcp-ecpay-logistics` 尚未發布到 PyPI，請由 GitHub 安裝：
+從 PyPI 安裝：
 
 ```bash
-pip install git+https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git
+pip install mcp-ecpay-logistics
 ```
 
 安裝後即可使用 `mcp-ecpay-logistics` 指令。也可以不安裝，直接按需執行：
 
 ```bash
-uvx --from git+https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git mcp-ecpay-logistics
+uvx mcp-ecpay-logistics
 ```
 
 或由原始碼安裝：
@@ -94,7 +94,7 @@ claude mcp add --transport stdio ecpay-logistics -e ECPAY_ENV=stage -e ECPAY_MER
   "mcpServers": {
     "ecpay-logistics": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git", "mcp-ecpay-logistics"],
+      "args": ["mcp-ecpay-logistics"],
       "env": {
         "ECPAY_ENV": "stage",
         "ECPAY_MERCHANT_ID": "your-merchant-id",
@@ -115,7 +115,7 @@ claude mcp add --transport stdio ecpay-logistics -e ECPAY_ENV=stage -e ECPAY_MER
   "mcpServers": {
     "ecpay-logistics": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git", "mcp-ecpay-logistics"],
+      "args": ["mcp-ecpay-logistics"],
       "env": {
         "ECPAY_ENV": "stage",
         "ECPAY_MERCHANT_ID": "your-merchant-id",
