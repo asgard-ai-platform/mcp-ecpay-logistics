@@ -31,16 +31,16 @@ An MCP server for **ECPay logistics legacy APIs**, exposing signed create/query/
 
 ### Install
 
-`mcp-ecpay-logistics` is not published on PyPI yet, so install it from GitHub:
+Install from PyPI:
 
 ```bash
-pip install git+https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git
+pip install mcp-ecpay-logistics
 ```
 
 After install, the `mcp-ecpay-logistics` console script is available. Or run on demand without installing:
 
 ```bash
-uvx --from git+https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git mcp-ecpay-logistics
+uvx mcp-ecpay-logistics
 ```
 
 Or from source:
@@ -94,7 +94,7 @@ or `%APPDATA%\Claude\claude_desktop_config.json` (Windows):
   "mcpServers": {
     "ecpay-logistics": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git", "mcp-ecpay-logistics"],
+      "args": ["mcp-ecpay-logistics"],
       "env": {
         "ECPAY_ENV": "stage",
         "ECPAY_MERCHANT_ID": "your-merchant-id",
@@ -115,7 +115,7 @@ or `%APPDATA%\Claude\claude_desktop_config.json` (Windows):
   "mcpServers": {
     "ecpay-logistics": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git", "mcp-ecpay-logistics"],
+      "args": ["mcp-ecpay-logistics"],
       "env": {
         "ECPAY_ENV": "stage",
         "ECPAY_MERCHANT_ID": "your-merchant-id",
