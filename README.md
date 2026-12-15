@@ -1,18 +1,18 @@
 # MCP ECPay Logistics
 
 [![PyPI version](https://img.shields.io/pypi/v/mcp-ecpay-logistics)](https://pypi.org/project/mcp-ecpay-logistics/)
-[![Python](https://img.shields.io/pypi/pyversions/mcp-ecpay-logistics)](https://pypi.org/project/mcp-ecpay-logistics/)
+[![Python versions](https://img.shields.io/pypi/pyversions/mcp-ecpay-logistics)](https://pypi.org/project/mcp-ecpay-logistics/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![MCP](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io/)
 [![GitHub stars](https://img.shields.io/github/stars/asgard-ai-platform/mcp-ecpay-logistics)](https://github.com/asgard-ai-platform/mcp-ecpay-logistics/stargazers)
 [![GitHub issues](https://img.shields.io/github/issues/asgard-ai-platform/mcp-ecpay-logistics)](https://github.com/asgard-ai-platform/mcp-ecpay-logistics/issues)
 [![GitHub last commit](https://img.shields.io/github/last-commit/asgard-ai-platform/mcp-ecpay-logistics)](https://github.com/asgard-ai-platform/mcp-ecpay-logistics/commits/main)
-
-An MCP server for **ECPay logistics legacy APIs**, exposing signed create/query/cancel flows over [Model Context Protocol (MCP)](https://modelcontextprotocol.io/).
+[![MCP](https://img.shields.io/badge/MCP-compatible-blue)](https://modelcontextprotocol.io/)
 
 [繁體中文](README.zh-TW.md)
 
-## Features
+An MCP server for **ECPay logistics legacy APIs**, exposing signed create/query/cancel flows over [Model Context Protocol (MCP)](https://modelcontextprotocol.io/).
+
+## What This Does
 
 - **Three MCP tools** — create, query, and cancel ECPay logistics orders
 - **stdio JSON-RPC 2.0** — standard MCP transport protocol
@@ -21,39 +21,29 @@ An MCP server for **ECPay logistics legacy APIs**, exposing signed create/query/
 - **Stage / production switch** — controlled by `ECPAY_ENV`
 - **Live smoke test support** — probe the real API and exercise the tools against valid credentials
 
-## Available Tools
+## Quick Start
 
-| Tool | Description |
-|---|---|
-| `create_logistics_order` | Create an ECPay logistics order with signed legacy payload. Expects a `payload` object containing business fields such as `MerchantTradeNo`, `MerchantTradeDate`, `LogisticsType`, `LogisticsSubType`, `GoodsAmount`, `SenderName`, `ReceiverName`, and `ServerReplyURL`. |
-| `query_logistics_order` | Query an ECPay logistics order by `merchant_trade_no` or `allpay_logistics_id`, plus a required `timestamp`. Returns structured status fields such as `logistics_status`, `shipment_no`, and raw parsed `data`. |
-| `cancel_logistics_order` | Cancel a C2C logistics order by `allpay_logistics_id`, `cvs_payment_no`, and `cvs_validation_no`. Returns `{ok, result, allpay_logistics_id}`. |
-
-## Requirements
+### Requirements
 
 - Python `3.10+`
 - One of: `uv` (recommended) or `pip`
 - ECPay logistics credentials (`ECPAY_MERCHANT_ID`, `ECPAY_HASH_KEY`, `ECPAY_HASH_IV`)
 
-## Installation
+### Install
 
-### Option 1 — `uvx` (no install, runs on demand)
-
-```bash
-uvx mcp-ecpay-logistics
-```
-
-### Option 2 — `pip` / `uv pip`
+`mcp-ecpay-logistics` is not published on PyPI yet, so install it from GitHub:
 
 ```bash
-pip install mcp-ecpay-logistics
-# or
-uv pip install mcp-ecpay-logistics
+pip install git+https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git
 ```
 
-After install, the `mcp-ecpay-logistics` console script is available.
+After install, the `mcp-ecpay-logistics` console script is available. Or run on demand without installing:
 
-### Option 3 — From source
+```bash
+uvx --from git+https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git mcp-ecpay-logistics
+```
+
+Or from source:
 
 ```bash
 git clone https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git
@@ -63,35 +53,17 @@ cp .env.example .env
 uv run --env-file .env mcp-ecpay-logistics
 ```
 
-## Usage
+Get your merchant ID, HashKey and HashIV from the ECPay logistics merchant admin for the target environment.
 
-The server speaks MCP over stdio. Add it to your client of choice:
+### Use with Claude Code
 
-### Claude Desktop
+Add the server via the Claude CLI:
 
-`~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
-or `%APPDATA%\Claude\claude_desktop_config.json` (Windows):
-
-```json
-{
-  "mcpServers": {
-    "ecpay-logistics": {
-      "command": "uvx",
-      "args": ["mcp-ecpay-logistics"],
-      "env": {
-        "ECPAY_ENV": "stage",
-        "ECPAY_MERCHANT_ID": "your_merchant_id",
-        "ECPAY_HASH_KEY": "your_hash_key",
-        "ECPAY_HASH_IV": "your_hash_iv"
-      }
-    }
-  }
-}
+```bash
+claude mcp add --transport stdio ecpay-logistics -e ECPAY_ENV=stage -e ECPAY_MERCHANT_ID=your-merchant-id -e ECPAY_HASH_KEY=your-hash-key -e ECPAY_HASH_IV=your-hash-iv -- mcp-ecpay-logistics
 ```
 
-### Claude Code
-
-Add to your project's `.mcp.json`:
+Or, from a source checkout, add to your project's `.mcp.json`:
 
 ```json
 {
@@ -103,16 +75,38 @@ Add to your project's `.mcp.json`:
       "env": {
         "PYTHONPATH": "${PWD}",
         "ECPAY_ENV": "stage",
-        "ECPAY_MERCHANT_ID": "your_merchant_id",
-        "ECPAY_HASH_KEY": "your_hash_key",
-        "ECPAY_HASH_IV": "your_hash_iv"
+        "ECPAY_MERCHANT_ID": "your-merchant-id",
+        "ECPAY_HASH_KEY": "your-hash-key",
+        "ECPAY_HASH_IV": "your-hash-iv"
       }
     }
   }
 }
 ```
 
-### Cursor
+### Use with Claude Desktop
+
+`~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
+or `%APPDATA%\Claude\claude_desktop_config.json` (Windows):
+
+```json
+{
+  "mcpServers": {
+    "ecpay-logistics": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git", "mcp-ecpay-logistics"],
+      "env": {
+        "ECPAY_ENV": "stage",
+        "ECPAY_MERCHANT_ID": "your-merchant-id",
+        "ECPAY_HASH_KEY": "your-hash-key",
+        "ECPAY_HASH_IV": "your-hash-iv"
+      }
+    }
+  }
+}
+```
+
+### Use with Cursor
 
 `~/.cursor/mcp.json`:
 
@@ -121,12 +115,12 @@ Add to your project's `.mcp.json`:
   "mcpServers": {
     "ecpay-logistics": {
       "command": "uvx",
-      "args": ["mcp-ecpay-logistics"],
+      "args": ["--from", "git+https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git", "mcp-ecpay-logistics"],
       "env": {
         "ECPAY_ENV": "stage",
-        "ECPAY_MERCHANT_ID": "your_merchant_id",
-        "ECPAY_HASH_KEY": "your_hash_key",
-        "ECPAY_HASH_IV": "your_hash_iv"
+        "ECPAY_MERCHANT_ID": "your-merchant-id",
+        "ECPAY_HASH_KEY": "your-hash-key",
+        "ECPAY_HASH_IV": "your-hash-iv"
       }
     }
   }
@@ -143,6 +137,14 @@ Add to your project's `.mcp.json`:
 | `ECPAY_HASH_IV` | HashIV used when generating `CheckMacValue`. |
 
 MCP servers are launched by the MCP client, not by your shell — exporting a variable in `~/.zshrc` or `~/.bashrc` **will not** reach the server. Put variables in the client config's `env` block and restart the client after editing.
+
+## Tools (3)
+
+| Tool | Description |
+|---|---|
+| `create_logistics_order` | Create an ECPay logistics order with signed legacy payload. Expects a `payload` object containing business fields such as `MerchantTradeNo`, `MerchantTradeDate`, `LogisticsType`, `LogisticsSubType`, `GoodsAmount`, `SenderName`, `ReceiverName`, and `ServerReplyURL`. |
+| `query_logistics_order` | Query an ECPay logistics order by `merchant_trade_no` or `allpay_logistics_id`, plus a required `timestamp`. Returns structured status fields such as `logistics_status`, `shipment_no`, and raw parsed `data`. |
+| `cancel_logistics_order` | Cancel a C2C logistics order by `allpay_logistics_id`, `cvs_payment_no`, and `cvs_validation_no`. Returns `{ok, result, allpay_logistics_id}`. |
 
 ## Example Tool Usage
 
@@ -235,10 +237,6 @@ uv run --env-file .env mcp-ecpay-logistics
 
 See `tests/test_all_tools.py` for live examples of tool invocations and `scripts/auth/test_connection.py` for a minimal reachability probe.
 
-## License
-
-MIT License — see [LICENSE](LICENSE) for details.
-
 ## ECPay Logistics Notes & Disclaimer
 
 This project targets **ECPay's legacy logistics APIs**. These are merchant-authenticated form endpoints, not public anonymous APIs.
@@ -246,3 +244,7 @@ This project targets **ECPay's legacy logistics APIs**. These are merchant-authe
 > **Please note:** Required fields vary by `LogisticsType` / `LogisticsSubType`. For example, CVS flows need `ReceiverStoreID`, and several C2C flows require sender / receiver cell-phone fields. Treat the payload examples in this README as integration illustrations, not a universal schema for every ECPay logistics product.
 
 The server follows ECPay's legacy `CheckMacValue` flow (sort parameters, wrap with `HashKey` / `HashIV`, URL-encode, MD5, uppercase). If your request is rejected, verify the environment, merchant keys, and exact payload fields first.
+
+## License
+
+MIT License — see [LICENSE](LICENSE) for details.
