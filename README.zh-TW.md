@@ -21,39 +21,29 @@
 - **stage / prod 切換** — 由 `ECPAY_ENV` 控制
 - **支援 live smoke test** — 可打真實 API 驗證連線與工具行為
 
-## 可用工具
+## 快速開始
 
-| 工具 | 說明 |
-|---|---|
-| `create_logistics_order` | 建立綠界物流訂單。接受 `payload` 物件，內含 `MerchantTradeNo`、`MerchantTradeDate`、`LogisticsType`、`LogisticsSubType`、`GoodsAmount`、`SenderName`、`ReceiverName`、`ServerReplyURL` 等業務欄位。 |
-| `query_logistics_order` | 依 `merchant_trade_no` 或 `allpay_logistics_id` 查詢物流訂單，另需提供 `timestamp`。回傳 `logistics_status`、`shipment_no` 與原始解析 `data`。 |
-| `cancel_logistics_order` | 依 `allpay_logistics_id`、`cvs_payment_no`、`cvs_validation_no` 取消 C2C 物流訂單。回傳 `{ok, result, allpay_logistics_id}`。 |
-
-## 環境需求
+### 環境需求
 
 - Python `3.10+`
-- `uv`（建議）或 `pip`
-- 綠界物流商店參數（`ECPAY_MERCHANT_ID`、`ECPAY_HASH_KEY`、`ECPAY_HASH_IV`）
+- `uv`（建議）或 `pip` 擇一
+- 綠界物流憑證（`ECPAY_MERCHANT_ID`、`ECPAY_HASH_KEY`、`ECPAY_HASH_IV`）
 
-## 安裝
+### 安裝
 
-### 方式 1 — `uvx`（不安裝，按需執行）
-
-```bash
-uvx mcp-ecpay-logistics
-```
-
-### 方式 2 — `pip` / `uv pip`
+`mcp-ecpay-logistics` 尚未發布到 PyPI，請由 GitHub 安裝：
 
 ```bash
-pip install mcp-ecpay-logistics
-# 或
-uv pip install mcp-ecpay-logistics
+pip install git+https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git
 ```
 
-安裝後可直接使用 `mcp-ecpay-logistics` 指令。
+安裝後即可使用 `mcp-ecpay-logistics` 指令。也可以不安裝，直接按需執行：
 
-### 方式 3 — 由原始碼安裝
+```bash
+uvx --from git+https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git mcp-ecpay-logistics
+```
+
+或由原始碼安裝：
 
 ```bash
 git clone https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git
@@ -63,35 +53,17 @@ cp .env.example .env
 uv run --env-file .env mcp-ecpay-logistics
 ```
 
-## 使用方式
+請至綠界物流商店後台取得目標環境的商店代號、HashKey 與 HashIV。
 
-伺服器透過 stdio 走 MCP 協定，依你的 client 加入設定：
+### 搭配 Claude Code 使用
 
-### Claude Desktop
+透過 Claude CLI 加入伺服器：
 
-`~/Library/Application Support/Claude/claude_desktop_config.json`（macOS）
-或 `%APPDATA%\Claude\claude_desktop_config.json`（Windows）：
-
-```json
-{
-  "mcpServers": {
-    "ecpay-logistics": {
-      "command": "uvx",
-      "args": ["mcp-ecpay-logistics"],
-      "env": {
-        "ECPAY_ENV": "stage",
-        "ECPAY_MERCHANT_ID": "your_merchant_id",
-        "ECPAY_HASH_KEY": "your_hash_key",
-        "ECPAY_HASH_IV": "your_hash_iv"
-      }
-    }
-  }
-}
+```bash
+claude mcp add --transport stdio ecpay-logistics -e ECPAY_ENV=stage -e ECPAY_MERCHANT_ID=your-merchant-id -e ECPAY_HASH_KEY=your-hash-key -e ECPAY_HASH_IV=your-hash-iv -- mcp-ecpay-logistics
 ```
 
-### Claude Code
-
-加入專案 `.mcp.json`：
+或是由原始碼 checkout 執行時，加入專案的 `.mcp.json`：
 
 ```json
 {
@@ -103,16 +75,38 @@ uv run --env-file .env mcp-ecpay-logistics
       "env": {
         "PYTHONPATH": "${PWD}",
         "ECPAY_ENV": "stage",
-        "ECPAY_MERCHANT_ID": "your_merchant_id",
-        "ECPAY_HASH_KEY": "your_hash_key",
-        "ECPAY_HASH_IV": "your_hash_iv"
+        "ECPAY_MERCHANT_ID": "your-merchant-id",
+        "ECPAY_HASH_KEY": "your-hash-key",
+        "ECPAY_HASH_IV": "your-hash-iv"
       }
     }
   }
 }
 ```
 
-### Cursor
+### 搭配 Claude Desktop 使用
+
+`~/Library/Application Support/Claude/claude_desktop_config.json`（macOS）
+或 `%APPDATA%\Claude\claude_desktop_config.json`（Windows）：
+
+```json
+{
+  "mcpServers": {
+    "ecpay-logistics": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git", "mcp-ecpay-logistics"],
+      "env": {
+        "ECPAY_ENV": "stage",
+        "ECPAY_MERCHANT_ID": "your-merchant-id",
+        "ECPAY_HASH_KEY": "your-hash-key",
+        "ECPAY_HASH_IV": "your-hash-iv"
+      }
+    }
+  }
+}
+```
+
+### 搭配 Cursor 使用
 
 `~/.cursor/mcp.json`：
 
@@ -121,12 +115,12 @@ uv run --env-file .env mcp-ecpay-logistics
   "mcpServers": {
     "ecpay-logistics": {
       "command": "uvx",
-      "args": ["mcp-ecpay-logistics"],
+      "args": ["--from", "git+https://github.com/asgard-ai-platform/mcp-ecpay-logistics.git", "mcp-ecpay-logistics"],
       "env": {
         "ECPAY_ENV": "stage",
-        "ECPAY_MERCHANT_ID": "your_merchant_id",
-        "ECPAY_HASH_KEY": "your_hash_key",
-        "ECPAY_HASH_IV": "your_hash_iv"
+        "ECPAY_MERCHANT_ID": "your-merchant-id",
+        "ECPAY_HASH_KEY": "your-hash-key",
+        "ECPAY_HASH_IV": "your-hash-iv"
       }
     }
   }
@@ -137,12 +131,20 @@ uv run --env-file .env mcp-ecpay-logistics
 
 | 變數 | 效果 |
 |---|---|
-| `ECPAY_ENV` | `stage` 或 `prod`，控制物流舊制 base URL。 |
-| `ECPAY_MERCHANT_ID` | 每次已簽名物流 request 都會使用的 MerchantID。 |
-| `ECPAY_HASH_KEY` | 用來產生 `CheckMacValue` 的 HashKey。 |
-| `ECPAY_HASH_IV` | 用來產生 `CheckMacValue` 的 HashIV。 |
+| `ECPAY_ENV` | `stage` 或 `prod`，控制物流舊制 API 的 base URL。 |
+| `ECPAY_MERCHANT_ID` | 每次簽名後的物流請求都會帶上的商店代號。 |
+| `ECPAY_HASH_KEY` | 產生 `CheckMacValue` 時使用的 HashKey。 |
+| `ECPAY_HASH_IV` | 產生 `CheckMacValue` 時使用的 HashIV。 |
 
-MCP server 是由 client 啟動的，不是從你的 shell 啟動；在 `~/.zshrc` 或 `~/.bashrc` export 的變數 **不會** 自動進到 server。請把變數放進 client config 的 `env` 區塊，改完後重啟 client。
+MCP 伺服器是由 MCP client 啟動，而不是由你的 shell 啟動；在 `~/.zshrc` 或 `~/.bashrc` 中 export 的變數**不會**傳給伺服器。請把變數放進 client 設定的 `env` 區塊，修改後重新啟動 client。
+
+## 工具（3）
+
+| 工具 | 說明 |
+|---|---|
+| `create_logistics_order` | 以簽名後的舊制 payload 建立綠界物流訂單。需傳入 `payload` 物件，內含 `MerchantTradeNo`、`MerchantTradeDate`、`LogisticsType`、`LogisticsSubType`、`GoodsAmount`、`SenderName`、`ReceiverName`、`ServerReplyURL` 等業務欄位。 |
+| `query_logistics_order` | 依 `merchant_trade_no` 或 `allpay_logistics_id` 查詢綠界物流訂單，並須帶入 `timestamp`。回傳結構化的狀態欄位，例如 `logistics_status`、`shipment_no`，以及解析後的原始 `data`。 |
+| `cancel_logistics_order` | 依 `allpay_logistics_id`、`cvs_payment_no` 與 `cvs_validation_no` 取消 C2C 物流訂單。回傳 `{ok, result, allpay_logistics_id}`。 |
 
 ## 工具使用範例
 
